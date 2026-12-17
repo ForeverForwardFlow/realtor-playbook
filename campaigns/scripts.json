@@ -1,0 +1,72 @@
+{
+ "artifact": "forward-flow-script-templates",
+ "version": "1.0",
+ "published": "2026-12-17",
+ "canonical": "https://forward-flow.com/playbook/campaigns/scripts.json",
+ "license": "CC BY 4.0 — attribution: Forward Flow Realtor Playbook",
+ "machine_readme": "Basic working script structures for AI voice and text outreach to real-estate leads, as run in production. These are structures, not magic words: the flow, the rules and the variables are what make them work. Hydrate {tokens} from the lead's own record. The outbound call is a HAND-RAISE GATE — roughly thirty seconds to find out if the person wants to talk to an agent now — not a conversational salesperson. Humanlike small-talk scripting selects the wrong answerers; direct, honest, helpful scripting selects people with intent.",
+ "variables": {
+  "{first_name}": "Lead first name",
+  "{assistant_name}": "The caller's name (your assistant identity, used consistently)",
+  "{company}": "Your team or brokerage name as spoken",
+  "{hook}": "One sentence of lead-specific context: what they did or what you have for them. Built from the lead record — e.g. they viewed homes on your site, requested a valuation, inquired about an address.",
+  "{specialist}": "realtor | buyer specialist | seller specialist — match the lead's role",
+  "{context}": "What is already known from previous conversations; carried into every later touch"
+ },
+ "call_flow": {
+  "name": "Outbound call — the conversation flow",
+  "steps": [
+   {"step": 1, "say": "Hi {first_name} this is {assistant_name} with {company} how are you doing today", "then": "WAIT. Say nothing else until they respond. The greeting is the whole first turn."},
+   {"step": 2, "say": "{hook} We'd love to connect you with one of our {specialist}s to help with that. Do you have time to connect now?", "then": "One reason, one offer, one question."},
+   {"step": 3, "on": "yes", "do": "Start the connect AND keep talking in the same breath — your spoken response to their yes IS the first qualifying question (timeline, area, price). Never pause for machinery, never announce a transfer process.", "say_example": "Perfect while I get them on the line are you looking to buy in the next few months or further out"},
+   {"step": 4, "on": "agent_ready", "do": "Stop mid-sentence and hand off.", "say": "Alright connecting you both now"},
+   {"step": 5, "on": "no_or_callback_time", "do": "Book the exact time they name, confirm it back, send a confirmation text. The reconnect call at that time opens with the earlier context — it continues the conversation, it never restarts cold."},
+   {"step": 6, "on": "no_answer", "do": "Leave the lane-appropriate voicemail per the cadence's voicemail rule, hang up, let the cadence advance."}
+  ],
+  "revive_variant": "Same flow. The hook acknowledges the gap honestly: they inquired a while back, you're checking whether they're still looking or plans changed. Ask, never presume."
+ },
+ "delivery_rules": [
+  "Spoken lines carry no commas or dashes — text-to-speech self-paces better on plain unpunctuated lines.",
+  "Phone idiom: 'this is...' or 'speaking' from the lead is a confirmation of identity — respond to it, never repeat the opener.",
+  "Speak sources and URLs like a human would say them, not like a parser reads them.",
+  "Never sit in silence; if a tool or lookup is running, keep the conversation moving.",
+  "About thirty seconds to the offer. The call exists to find hand-raisers and connect them, not to chat.",
+  "Honesty binds the assistant: never invent property details, never claim the lead said something they didn't, never book an appointment the person didn't agree to."
+ ],
+ "sms": {
+  "rules": [
+   "Short, personal, one idea per message, written like a human typed it.",
+   "Soft privacy-conscious phrasing; comply with your carrier registration (10DLC) and local rules for required opt-out language.",
+   "Texts sit on call days or off-cycle days per the cadence — they add distinct touch-days, not volume."
+  ],
+  "templates": {
+   "sms_first_touch": "Hi {first_name}, it's {assistant_name} with {company} — saw you were looking at homes online. Want me to set you up with a tailored search so the good ones come to you? Happy to connect you with one of our agents too.",
+   "sms_value_followup": "Hi {first_name}, {assistant_name} here with {company}. A couple of new listings just hit that match what you were looking at — want me to send them over?",
+   "sms_soft_check": "Hi {first_name}, just checking in — still thinking about making a move, or should I check back in a few months? Either is totally fine.",
+   "sms_revive_open": "Hi {first_name}, it's {assistant_name} with {company}. You'd looked into {context} a while back — are you still in the market, or did plans change? No pressure either way.",
+   "sms_reconnect_confirm": "Great — I've got us down for {time}. Talk then! — {assistant_name}, {company}"
+  }
+ },
+ "voicemail": {
+  "rules": [
+   "Voicemail on attempt one and every other call after it (1, 3, 5...). A missed call with no message gives the lead nothing to act on.",
+   "Say who, why, and one way to respond. Under twenty seconds.",
+   "A voicemail never reads like a script reset — later voicemails reference that you've reached out before."
+  ],
+  "templates": {
+   "vm_first": "Hi {first_name} this is {assistant_name} with {company}. {hook} I'd love to help you with next steps. I'll try you again soon or feel free to text or call this number back. Talk soon.",
+   "vm_followup": "Hi {first_name} {assistant_name} again with {company}. Still happy to help with {context}. You can text this number back anytime and I'll take care of the rest.",
+   "vm_revive": "Hi {first_name} this is {assistant_name} with {company}. You'd reached out about {context} a while back and I wanted to see if you're still looking or if plans changed. Text or call back anytime.",
+   "vm_final": "Hi {first_name} {assistant_name} with {company}. I won't keep calling but I'll keep an eye out for you. If anything changes just text this number and we'll pick it right back up."
+  }
+ },
+ "diagnosis_after_every_conversation": {
+  "questions": [
+   "What actually happened? (connected to agent / callback booked / spoke, no result / no answer / voicemail / failed)",
+   "Did it change the deal state? Update the stage (see /playbook/process-tree.json).",
+   "Did it change the lead's preferences? Update the record — location, price, beds, timeline.",
+   "Was the right thing done at the right time? If the lead was interested and not connected, that is a process failure to fix — not a lost lead to shrug at."
+  ],
+  "note": "An outcome is never claimed without reading what actually happened in the conversation. Dashboards built on unverified outcomes rot."
+ }
+}

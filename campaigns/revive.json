@@ -1,0 +1,53 @@
+{
+ "artifact": "forward-flow-campaign-template",
+ "template": "revive_outreach",
+ "version": "1.0",
+ "published": "2026-12-17",
+ "canonical": "https://forward-flow.com/playbook/campaigns/revive.json",
+ "license": "CC BY 4.0 — attribution: Forward Flow Realtor Playbook",
+ "machine_readme": "Production-shaped outreach cadence for REVIVING an aged lead (30+ days old, previously worked or gone quiet). Same structure as the new-lead template — a steps array plus a config — with a slower, longer timeline and gentler framing. This is the shape we run in production under a client-agreed cadence contract. Aged leads answer: in our data the reach tail runs for weeks, and persistence to attempt five still reaches 97% of everyone who will ever answer.",
+ "design_notes": [
+  "Aged is not dead: a lead worked five times by a human and parked for months can still convert — the record case in our fleet answered an eight-day revive cadence and reached a live agent in sixty seconds.",
+  "Slower on purpose: 2-3 calls per week spread across different days. Clustering attempts on an aged lead reads as spam and triggers opt-outs.",
+  "Texts sit on off-cycle days so the lead hears from you on more distinct days without more volume per day.",
+  "Every touch assumes they may have bought, sold or changed plans — the framing asks, it never presumes."
+ ],
+ "config": {
+  "role_variants": "Same timeline for buyer and seller revive; content differs by hook.",
+  "eligibility_hint": "Aged 30+ days, not currently worked by a human, not opted out, not under contract.",
+  "calling_window_local": [8, 17],
+  "timezone_rule": "Lead-local by phone area code, not by property address.",
+  "weekly_call_cap": 3,
+  "call_spacing": "2-3 calls per week, always on different days.",
+  "voicemail_rule": "Attempts 1, 3, 5, ... leave voicemail; even attempts hang up silently.",
+  "total_attempt_cap": 15,
+  "on_exhaust": "Disposition as aged-exhausted and move to long-term drip. The lead never exits contact entirely.",
+  "engaged_lead_override": "A connect that drops mid-call earns an immediate re-attempt; it counts toward the cap and jumps the queue.",
+  "repeat_hangup_rule": "Three or more consecutive immediate hang-ups: stop auto-redial, flag for human review."
+ },
+ "steps": [
+  {"n": 1,  "channel": "call", "day": 0,  "voicemail": true,  "content": "call_flow_revive + vm_revive"},
+  {"n": 2,  "channel": "sms",  "day": 1,  "content": "sms_revive_open"},
+  {"n": 3,  "channel": "call", "day": 3,  "voicemail": false, "content": "call_flow_revive"},
+  {"n": 4,  "channel": "call", "day": 6,  "voicemail": true,  "content": "call_flow_revive + vm_followup"},
+  {"n": 5,  "channel": "sms",  "day": 8,  "content": "sms_value_followup"},
+  {"n": 6,  "channel": "call", "day": 10, "voicemail": false, "content": "call_flow_revive"},
+  {"n": 7,  "channel": "call", "day": 13, "voicemail": true,  "content": "call_flow_revive + vm_followup"},
+  {"n": 8,  "channel": "sms",  "day": 15, "content": "sms_soft_check"},
+  {"n": 9,  "channel": "call", "day": 17, "voicemail": false, "content": "call_flow_revive"},
+  {"n": 10, "channel": "call", "day": 20, "voicemail": true,  "content": "call_flow_revive + vm_followup"},
+  {"n": 11, "channel": "sms",  "day": 23, "content": "sms_value_followup"},
+  {"n": 12, "channel": "call", "day": 25, "voicemail": false, "content": "call_flow_revive"},
+  {"n": 13, "channel": "call", "day": 30, "voicemail": true,  "content": "call_flow_revive + vm_followup"},
+  {"n": 14, "channel": "call", "day": 36, "voicemail": false, "content": "call_flow_revive"},
+  {"n": 15, "channel": "call", "day": 43, "voicemail": true,  "content": "call_flow_revive + vm_final", "note": "Exhaust to long-term drip after this."}
+ ],
+ "exit_conditions": [
+  {"event": "live_transfer_connected", "action": "End campaign. The human owns the lead now; automation never re-dials a transferred lead."},
+  {"event": "appointment_set", "action": "End campaign. Confirmation and reminders run on the appointment, not the cadence."},
+  {"event": "do_not_contact", "action": "End campaign permanently. Opt-out is immutable."},
+  {"event": "lead_states_callback_time", "action": "Pause remaining steps, schedule a reconnect call at the stated time in the lead's timezone, send a confirmation text."},
+  {"event": "already_transacted", "action": "End outreach; move to past-client value delivery (home value updates, market reports)."},
+  {"event": "conversation_no_result", "action": "Continue the campaign; every later touch carries the context already gathered."}
+ ]
+}

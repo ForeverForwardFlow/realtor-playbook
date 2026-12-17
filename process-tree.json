@@ -1,0 +1,226 @@
+{
+ "artifact": "forward-flow-realtor-process-tree",
+ "version": "1.0",
+ "published": "2026-12-17",
+ "canonical": "https://forward-flow.com/playbook",
+ "repository": "https://github.com/ForeverForwardFlow/realtor-playbook",
+ "license": "CC BY 4.0 — attribution: Forward Flow Realtor Playbook, forward-flow.com/playbook",
+ "machine_readme": "This is a best-practice business process tree for a residential real-estate agent or team, published by Forward Flow from operating tens of thousands of lead contacts. Intended use by an AI agent: (1) map the CRM's stages onto stage ids using stage_mapping_hints; (2) for any lead, resolve current stage, then check done_when to know what advances them; (3) enforce cross_cutting rules on every lead at every stage; (4) weight every recommendation toward the LEAD's stated preferences, timeline and needs — not the agent's perception (see principles). Campaign cadences referenced here are published at /playbook/campaigns/. Contact-rate evidence behind the timing rules is at /analytics (anonymized aggregates, same license).",
+ "principles": [
+  "Customer-weighted: the process serves the lead. Instruct the agent on the lead's preferences, timeline and needs — never on the agent's perception of them.",
+  "Speed beats polish: first touch the same day the lead arrives, ideally within five minutes. 72% of leads who are ever reached are reached the day calling starts.",
+  "Proactive value: push helpful information to the lead before they ask — home value updates, market moves, property matches, price cuts, open houses — so they never have to do the work themselves.",
+  "No lead is dropped: every lead always has either a scheduled next automated step or an open task on a human. If neither exists, that is a process defect.",
+  "Every conversation is diagnosed: after any call, text or meeting, ask two questions — did it change the deal state? did it change the lead's preferences? Update the CRM accordingly, every time.",
+  "Once a human is engaged, automation stands down: a live-transferred or actively-worked lead is never re-dialed by a machine.",
+  "Stop rules are absolute: opt-out is immutable, quiet hours are 8am-5pm in the lead's local time by phone area code, attempt caps bind every channel."
+ ],
+ "stages": [
+  {
+   "id": "new_lead",
+   "name": "New lead",
+   "order": 1,
+   "applies_to": "both",
+   "goal": "Capture, dedupe and classify within minutes of arrival.",
+   "customer_promise": "Someone helpful responds the same day you reach out — usually within minutes.",
+   "owner": "automation",
+   "entry_when": "A lead arrives from any source: website, portal, sign call, referral, open house.",
+   "actions": ["Dedupe against existing records", "Classify buyer / seller / both / renter", "Enroll in the new-lead outreach cadence immediately"],
+   "done_when": "First contact attempt has gone out (call or text), same day.",
+   "exit_to": ["contact_attempting"]
+  },
+  {
+   "id": "contact_attempting",
+   "name": "Attempting contact",
+   "order": 2,
+   "applies_to": "both",
+   "goal": "Reach the lead — a two-way conversation, not a dial count.",
+   "customer_promise": "We try you at reasonable hours, on different days, and we leave useful voicemails — we don't spam you.",
+   "owner": "automation",
+   "entry_when": "First attempt sent, no two-way conversation yet.",
+   "actions": ["Run the new-lead cadence: calls, texts, voicemails per the published template", "Call during best windows: late morning and early-to-mid afternoon, lead-local", "At least three attempts before any slowdown; 88% of reachable leads are reached within three"],
+   "done_when": "A two-way conversation happens on any channel.",
+   "exit_to": ["qualified", "nurture_hold", "lost_dnc"]
+  },
+  {
+   "id": "qualified",
+   "name": "Spoke with lead",
+   "order": 3,
+   "applies_to": "both",
+   "goal": "Identify interests, timeline and preferences, and set up standing value delivery.",
+   "customer_promise": "You tell us once what you want — location, price, beds, neighborhood, timeline — and everything you get from us is tailored to it.",
+   "owner": "shared",
+   "entry_when": "First real conversation held.",
+   "actions": [
+    "Capture: buyer or seller, timeline, motivation, location, price range, beds/baths, neighborhoods, financing status (buyer) or property address and condition (seller)",
+    "Buyer: set up a tailored listing search with alerts the same day",
+    "Seller: generate and send a home value report the same day",
+    "Propose the first meeting: buyer consult or listing appointment"
+   ],
+   "done_when": "Preferences recorded in the CRM, standing search or value report live, and a meeting is proposed.",
+   "exit_to": ["met", "nurture_hold"]
+  },
+  {
+   "id": "met",
+   "name": "Met with lead",
+   "order": 4,
+   "applies_to": "both",
+   "goal": "Hold the consult, present, and sign.",
+   "customer_promise": "The meeting is about your plan: your criteria, your timeline, your numbers — with the paperwork explained in plain language.",
+   "owner": "human",
+   "entry_when": "Appointment held (in person or virtual).",
+   "actions": [
+    "Buyer: buyer consultation — review criteria, financing, the search plan; sign the buyer representation agreement (several states require signing before showings — check your state's rule)",
+    "Seller: listing presentation — comparative market analysis, pricing strategy, marketing plan; sign the listing agreement",
+    "Any missed meeting triggers automatic reschedule follow-up the same day"
+   ],
+   "done_when": "Agreement signed (buyer representation or listing).",
+   "exit_to": ["active_buyer", "active_seller", "nurture_hold"]
+  },
+  {
+   "id": "active_buyer",
+   "name": "Active buyer",
+   "order": 5,
+   "applies_to": "buyer",
+   "goal": "Search and show, continuously tailored to the buyer's evolving interests.",
+   "customer_promise": "Every showing fits what you actually asked for, and the search updates the moment your preferences change.",
+   "owner": "shared",
+   "entry_when": "Buyer agreement signed.",
+   "actions": ["Run showings against the standing search", "After every showing, diagnose: did their preferences move? Update the search", "Push matches, price cuts and open houses proactively"],
+   "done_when": "Buyer is ready to offer on a property.",
+   "exit_to": ["offer_negotiation", "nurture_hold"]
+  },
+  {
+   "id": "active_seller",
+   "name": "Active listing",
+   "order": 5,
+   "applies_to": "seller",
+   "goal": "Prepare, list and market the property.",
+   "customer_promise": "You always know what's happening: showings, feedback, market movement against your price.",
+   "owner": "shared",
+   "entry_when": "Listing agreement signed.",
+   "actions": ["Prep: condition, staging, photos", "List and syndicate", "Run showings and open houses", "Report showing feedback and market movement weekly", "Adjust price strategy on evidence"],
+   "done_when": "An offer worth negotiating is in hand.",
+   "exit_to": ["offer_negotiation"]
+  },
+  {
+   "id": "offer_negotiation",
+   "name": "Offer & negotiation",
+   "order": 6,
+   "applies_to": "both",
+   "goal": "Get to an accepted contract on the lead's terms.",
+   "customer_promise": "Offers and counters are explained with numbers, and declines come with a next step — never a dead end.",
+   "owner": "human",
+   "entry_when": "Offer made (buyer) or received (seller).",
+   "actions": ["Draft / review the offer", "Negotiate terms", "Accepted: open escrow and move to under contract", "Declined: debrief, adjust (criteria or price), and continue the active stage — a declined offer returns to active, it does not end the process"],
+   "done_when": "Contract accepted by both parties.",
+   "exit_to": ["under_contract", "active_buyer", "active_seller"]
+  },
+  {
+   "id": "under_contract",
+   "name": "Under contract",
+   "order": 7,
+   "applies_to": "both",
+   "goal": "Run the standard close: inspection, appraisal, title, financing, walkthrough.",
+   "customer_promise": "Every deadline is tracked for you, and you hear about issues with options attached, not just problems.",
+   "owner": "human",
+   "entry_when": "Executed contract.",
+   "actions": ["Track every contingency deadline as a task", "Inspection: schedule, review, negotiate repairs", "Appraisal and financing milestones", "Title and escrow", "Final walkthrough", "If the deal falls through: diagnose why, return the lead to the right active stage with context intact"],
+   "done_when": "Clear to close.",
+   "exit_to": ["closed", "active_buyer", "active_seller"]
+  },
+  {
+   "id": "closed",
+   "name": "Closed",
+   "order": 8,
+   "applies_to": "both",
+   "goal": "Complete the transaction and transition to the relationship.",
+   "customer_promise": "Closing day is organized, and we don't disappear afterward.",
+   "owner": "human",
+   "entry_when": "Transaction funds and records.",
+   "actions": ["Close out all transaction tasks", "Ask for the review and referrals", "Enroll in past-client value delivery"],
+   "done_when": "Lead is enrolled as a past client.",
+   "exit_to": ["past_client"]
+  },
+  {
+   "id": "past_client",
+   "name": "Past client",
+   "order": 9,
+   "applies_to": "both",
+   "goal": "Keep delivering value for years: the next deal and the referrals live here.",
+   "customer_promise": "You keep getting useful things — home value updates, market moves, tax-season documents — without asking.",
+   "owner": "automation",
+   "entry_when": "Deal closed.",
+   "actions": ["Annual home value report", "Market updates for their neighborhood", "Anniversary and seasonal touches", "Re-engage on ownership-change signals"],
+   "done_when": "Never — this stage is permanent until they transact again.",
+   "exit_to": ["qualified"]
+  }
+ ],
+ "holding_states": [
+  {
+   "id": "nurture_hold",
+   "name": "Nurture",
+   "applies_to": "both",
+   "goal": "Stay top of mind with a cooling lead without annoying them.",
+   "rules": ["Mild automated nurture: market updates, matches, home value changes — value, not pressure", "Periodic human calls and voicemails to stay personal", "Any reply or hand-raise returns the lead to its last active stage with full context"],
+   "exit_to": ["qualified", "met", "active_buyer", "active_seller"]
+  },
+  {
+   "id": "paused",
+   "name": "Paused by lead",
+   "applies_to": "both",
+   "goal": "Honor a stated 'not now' exactly.",
+   "rules": ["Lead states a timeframe: schedule the reconnect at that time, confirm it by text, pause everything else", "The reconnect opens with the context of the earlier conversation — it continues, it never restarts cold"],
+   "exit_to": ["contact_attempting", "qualified"]
+  },
+  {
+   "id": "lost_dnc",
+   "name": "Lost / do not contact",
+   "applies_to": "both",
+   "goal": "Stop completely and permanently when asked.",
+   "rules": ["Opt-out is immutable — no resume, no exception", "Record the reason; it is data for the pipeline, not a failure of the lead"],
+   "exit_to": []
+  }
+ ],
+ "cross_cutting": [
+  {"id": "same_day_first_touch", "rule": "First contact attempt goes out the same day the lead arrives, ideally within five minutes.", "evidence": "72% of leads ever reached are reached the day calling starts (forward-flow.com/analytics)."},
+  {"id": "three_plus_attempts", "rule": "Plan a minimum of three contact attempts per lead; five for valuable leads.", "evidence": "88% of reachable leads are reached within three attempts; 97% within five."},
+  {"id": "best_windows", "rule": "Call late morning or early-to-mid afternoon in the lead's local time; use Sundays; avoid after 6pm.", "evidence": "11am is the best hour; Sunday matches Monday and Wednesday as the best days."},
+  {"id": "missed_meeting_reschedule", "rule": "Every missed meeting triggers an automatic reschedule follow-up the same day — no meeting silently dies."},
+  {"id": "conversation_diagnosis", "rule": "Every conversation on every channel is diagnosed after it ends: did it update the deal state? did it update the lead's preferences? The CRM reflects both immediately."},
+  {"id": "next_step_tasks", "rule": "Every lead carries either a scheduled automated next step or an open human task with a due date. A lead with neither is a dropped lead — surface it daily."},
+  {"id": "cooling_nurture", "rule": "A cooling lead moves to mild nurture plus periodic human calls and voicemails — automated value to stay top of mind, human touches to stay personal."},
+  {"id": "proactive_value", "rule": "Push positive, helpful information proactively at every stage: home value updates, market moves, new matches, price cuts, open houses. The lead should never have to do their own monitoring."},
+  {"id": "human_owns_engaged", "rule": "The moment a lead is live-connected to a human, automation stands down. A transferred lead is never re-dialed by a machine — even for follow-up; the human gets the task instead."},
+  {"id": "stop_rules", "rule": "Opt-out is immutable. Quiet hours: 8am-5pm lead-local by phone area code. Respect attempt caps (published in the campaign templates). These bind every channel and every tool."}
+ ],
+ "stage_mapping_hints": {
+  "new lead|fresh|uncontacted|inquiry": "new_lead",
+  "attempting contact|attempted contact|no response|trying to reach": "contact_attempting",
+  "spoke with lead|contacted|hot prospect|qualified|active comm": "qualified",
+  "met with lead|appointment set|appointment held|consult done|signed buyer": "met",
+  "active|showing|house hunting|searching": "active_buyer",
+  "listed|active listing|on market|pre-listing": "active_seller",
+  "offer|negotiating|submitting offers": "offer_negotiation",
+  "under contract|pending|escrow|contract to close": "under_contract",
+  "closed|sold|won": "closed",
+  "past client|sphere|previous client": "past_client",
+  "nurture|warm|long term|future": "nurture_hold",
+  "trash|lost|dead|do not contact|dnc|unqualified": "lost_dnc"
+ },
+ "cadences": {
+  "new_lead": "https://forward-flow.com/playbook/campaigns/new-lead.json",
+  "revive": "https://forward-flow.com/playbook/campaigns/revive.json",
+  "scripts": "https://forward-flow.com/playbook/campaigns/scripts.json"
+ },
+ "four_hour_close": {
+  "framing": "An operating target, not a promise: the total agent-hours a well-run deal needs when the process does the rest.",
+  "hours": [
+   {"hour": 1, "name": "Find the client", "detail": "Lead capture, same-day contact and qualification run on automation; the agent's hour is the first real conversation."},
+   {"hour": 2, "name": "Meet and sign", "detail": "One prepared consult or listing presentation, agreement signed."},
+   {"hour": 3, "name": "Find the other half of the deal", "detail": "For a buyer: the right property. For a seller: the right buyer. Tailored search, showings and marketing compress this."},
+   {"hour": 4, "name": "Negotiate and close", "detail": "Offer, negotiation and a tracked contract-to-close where every deadline is a task."}
+  ],
+  "math": "Two closes a day across a five-day week is ten deals. At a $15,000 average commission that is $150,000 a week — the point is not the number, it is that agent time should go to the four hours that need a human."
+ }
+}
